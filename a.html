@@ -422,7 +422,17 @@ function DonePage() {
 // ===================================================
 function render() {
   const pages = { home: HomePage, detail: DetailPage, cart: CartPage, done: DonePage };
-  document.getElementById("app").innerHTML = pages[state.page]();
+  const app = document.getElementById("app");
+  app.innerHTML = pages[state.page]();
+  if (new URLSearchParams(location.search).get("qa") !== "1") return;
+  const log = document.createElement("pre");
+  log.setAttribute("aria-label", "A/B 검수 로그");
+  log.style.cssText = "position:fixed;top:0;right:0;z-index:100;max-width:95vw;max-height:35vh;overflow:auto;background:white;padding:8px;font-size:11px;pointer-events:none";
+  log.textContent = JSON.stringify({
+    group: experimentGroup,
+    events: loadLocal(EXP_KEY + ":events", []).slice(-10)
+  }, null, 2);
+  app.appendChild(log);
 }
 render();
 </script>
