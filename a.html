@@ -180,6 +180,35 @@ const PRODUCTS = [
 // ===================================================
 // 2. 화면 상태
 // ===================================================
+
+// Browser-local experiment instrumentation for the static Pages prototype.
+const EXP_KEY = "dailyfit:size-guide:v1";
+function loadLocal(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+  catch { return fallback; }
+}
+function saveLocal(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+  catch { return false; }
+}
+const savedGroup = loadLocal(EXP_KEY + ":group", null);
+const experimentGroup = ["A", "B"].includes(savedGroup)
+  ? savedGroup : (crypto.getRandomValues(new Uint8Array(1))[0] < 128 ? "A" : "B");
+saveLocal(EXP_KEY + ":group", experimentGroup);
+const experimentSession = crypto.randomUUID();
+
+function trackExperiment(event, extra = {}) {
+  if (state.productId !== "denim") return;
+  const key = EXP_KEY + ":events";
+  const saved = loadLocal(key, []);
+  const events = Array.isArray(saved) ? saved : [];
+  events.push({
+    event, group: experimentGroup, productId: state.productId,
+    sessionId: experimentSession, at: new Date().toISOString(), ...extra
+  });
+  saveLocal(key, events.slice(-300));
+}
+
 const state = {
   page: "home",          // home | detail | cart | done
   productId: null,
@@ -297,9 +326,18 @@ function DetailPage() {
 // ===================================================
 // 6. 옵션 시트 (구매하기 → 사이즈 선택)
 // ===================================================
-function openSheet() { state.sheetOpen = true; render(); }
+function openSheet() {
+  state.sheetOpen = true;
+  trackExperiment("option_open");
+  render();
+}
 function closeSheet() { state.sheetOpen = false; state.selectedSize = null; state.warn = false; render(); }
-function pickSize(size) { state.selectedSize = size; state.warn = false; render(); }
+function pickSize(size) {
+  if (state.selectedSize !== size) trackExperiment("size_select", { size });
+  state.selectedSize = size;
+  state.warn = false;
+  render();
+}
 
 function FitGuide(p) {
   const model = p.model;
@@ -322,7 +360,7 @@ function OptionSheet(p) {
     <div class="sheet" role="dialog" aria-label="옵션 선택">
       <div class="handle"></div>
       <div class="sheet-head"><b>옵션 선택</b></div>
-      ${FitGuide(p)}
+      ${p.id !== "denim" || experimentGroup === "B" ? FitGuide(p) : ""}
       <p class="label">사이즈</p>
       ${p.sizes.map((s) => `
         <button class="radio ${state.selectedSize === s.size ? "on" : ""}" ${s.stock === "품절" ? "disabled" : ""} onclick="pickSize('${s.size}')">
@@ -340,6 +378,7 @@ function addToCart(buyNow) {
   if (!state.selectedSize) { state.warn = true; render(); return; }
   const item = state.cart.find((i) => i.id === state.productId && i.size === state.selectedSize);
   if (item) item.qty += 1; else state.cart.push({ id: state.productId, size: state.selectedSize, qty: 1 });
+  trackExperiment("cart_add", { size: state.selectedSize, action: buyNow ? "buy_now" : "add_to_cart" });
   if (buyNow) { go("cart"); return; }
   closeSheet(); toast("장바구니에 담았어요");
 }
