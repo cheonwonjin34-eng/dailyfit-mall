@@ -109,6 +109,7 @@
   .fit-guide table { border-collapse: collapse; width: 100%; font-size: 13px; text-align: center; }
   .fit-guide caption { text-align: left; margin-bottom: 6px; font-weight: 700; }
   .fit-guide th, .fit-guide td { padding: 7px 4px; border-bottom: 1px solid #dce5ef; white-space: nowrap; }
+  .size-badge { display:inline-block; background:#e8efff; color:#224578; border-radius:6px; padding:3px 6px; font-size:12px; }
 </style>
 </head>
 <body>
@@ -225,7 +226,21 @@ const state = {
 // ===================================================
 const won = (n) => n.toLocaleString("ko-KR") + "원";
 const salePrice = (p) => Math.round(p.price * (100 - p.discount) / 100 / 100) * 100;
-const findProduct = (id) => PRODUCTS.find((p) => p.id === id);
+function findProduct(id) {
+  const product = PRODUCTS.find(p => p.id === id);
+  const approved = loadLocal("dailyfit:admin:v1", {})[id]?.approved;
+  return approved ? {...product, ...approved} : product;
+}
+const escapeMeasureLabel = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function sizeBadge(p) {
+  const date = new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Seoul"}).format(new Date());
+  const badge = p.badge;
+  return badge && ["롱기장 추가","숏기장 추가"].includes(badge.text) && badge.start <= date && date <= badge.end
+    ? ` <span class="size-badge">${badge.text}</span>` : "";
+}
+window.addEventListener("storage", event => {
+  if (event.key === "dailyfit:admin:v1" || event.key === null) render();
+});
 const cartCount = () => state.cart.reduce((s, i) => s + i.qty, 0);
 
 function go(page, productId) {
@@ -273,7 +288,7 @@ function topBar(withBack) {
 // ===================================================
 function HomePage() {
   const cats = ["전체", "상의", "하의", "아우터", "가방"];
-  const list = PRODUCTS.filter((p) => state.category === "전체" || p.category === state.category);
+  const list = PRODUCTS.filter((p) => state.category === "전체" || p.category === state.category).map(p => findProduct(p.id));
   return `${topBar(false)}
     <div class="banner"><b>데일리 베이직 위크</b><span>매일 입기 좋은 기본템 최대 30% 할인</span></div>
     <div class="chips">${cats.map((c) => `<button class="chip ${c === state.category ? "on" : ""}" onclick="state.category='${c}'; render()">${c}</button>`).join("")}</div>
@@ -281,7 +296,7 @@ function HomePage() {
       <button class="card" onclick="go('detail','${p.id}')">
         <div class="thumb">${productImage(p, 100)}</div>
         <p class="brand">${p.brand}</p>
-        <p class="name">${p.name}</p>
+        <p class="name">${p.name}${sizeBadge(p)}</p>
         ${priceRow(p)}
         <p class="rv">★ ${p.rating} · 리뷰 ${p.reviews}</p>
       </button>`).join("")}
@@ -299,7 +314,7 @@ function DetailPage() {
   const sizeTable = p.measure ? `
     <div class="size-table">
       <h4>실측 사이즈 (cm)</h4>
-      <table><tr><th>사이즈</th>${p.measure.cols.map((c) => `<th>${c}</th>`).join("")}</tr>
+      <table><tr><th>사이즈</th>${p.measure.cols.map((c) => `<th>${escapeMeasureLabel(c)}</th>`).join("")}</tr>
       ${Object.entries(p.measure.rows).map(([s, v]) => `<tr><td>${s}</td>${v.map((x) => `<td>${x}</td>`).join("")}</tr>`).join("")}
       </table>
     </div>` : "";
@@ -307,7 +322,7 @@ function DetailPage() {
     <div class="hero">${productImage(p, 220)}<span class="counter">1/5</span></div>
     <div class="info">
       <p class="brand">${p.brand} ›</p>
-      <p class="name">${p.name}</p>
+      <p class="name">${p.name}${sizeBadge(p)}</p>
       ${p.discount ? `<p class="origin">${won(p.price)}</p>` : ""}
       ${priceRow(p)}
       <p class="rv">★ ${p.rating} · 리뷰 ${p.reviews}</p>
@@ -348,7 +363,7 @@ function FitGuide(p) {
     <div class="fit-content">
       ${model ? `<p class="fit-model">모델 키 ${model.height}cm · ${model.size} 착용</p>` : ""}
       <table><caption>실측 사이즈 (cm)</caption>
-        <thead><tr><th scope="col">사이즈</th>${cols.map(c => `<th scope="col">${c}</th>`).join("")}</tr></thead>
+        <thead><tr><th scope="col">사이즈</th>${cols.map(c => `<th scope="col">${escapeMeasureLabel(c)}</th>`).join("")}</tr></thead>
         <tbody>${Object.entries(rows).map(([size, values]) => `<tr><th scope="row">${size}</th>${values.map(value => `<td>${value}</td>`).join("")}</tr>`).join("")}</tbody>
       </table>
     </div>
