@@ -1,7 +1,9 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>데일리핏 · 상품 운영</title><style>
-body{margin:0;background:#f2f5f9;color:#142841;font:16px system-ui}main{max-width:850px;margin:auto;padding:24px}section{background:white;padding:20px;border:1px solid #dbe2ed;border-radius:12px;margin:16px 0}button,input,select{font:inherit;padding:8px;border:1px solid #b3c2d4;border-radius:6px;background:white;color:inherit}button{cursor:pointer;margin:4px}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true],.primary{background:#174778;color:white}label{display:inline-grid;gap:5px;margin:6px}table{border-collapse:collapse;width:100%}th,td{padding:5px;text-align:left;border-bottom:1px solid #e4eaf2}td input{width:75px;max-width:100%;box-sizing:border-box} .scroll{overflow:auto}#status{font-weight:bold}#notice{min-height:1.5em;color:#973827}a{color:#174778}h1{margin:0}
-</style><main><h1>데일리핏 상품 운영</h1><p>같은 브라우저의 고객 화면에 승인값이 반영되는 실습용 도구입니다.</p><button id="writer">작성자</button><button id="reviewer">검토자</button><button id="cs">CS</button><a href="a.html" target="_blank" rel="noopener">고객 화면 열기</a>
-<section><label>상품 번호<input id="num" type="number" value="1005"></label><button id="lookup">상품 조회</button><p id="status"></p><p id="notice" role="status"></p><div id="fields"></div></section></main><script>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f4;color:#172f2a;font:16px/1.5 system-ui,sans-serif}main{max-width:1150px;margin:auto;padding:28px 24px}h1,h2,h3,p{margin:0}h1{font-size:clamp(1.55rem,3vw,2.15rem);letter-spacing:-.045em}h2{font-size:1.22rem}h3{font-size:1rem;margin-bottom:5px}.muted{color:#526862;font-size:.9rem}.mast,.action,.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.mast{padding-bottom:18px;border-bottom:1px solid #d8e1dd}.role-bar{display:flex;gap:6px;flex-wrap:wrap}.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}.panel{background:white;border:1px solid #d8e1dd;border-radius:16px;padding:18px;min-width:0}.product-search{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6px;margin:12px 0}.product-search label{margin:0}.products{display:grid;gap:6px}.product{display:flex;text-align:left;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:9px 10px}.product small{display:block;color:#576b65}.product[aria-pressed=true]{background:#e6f3ed;border-color:#278060;color:#123e30}.pill{font-size:.75rem;white-space:nowrap;padding:2px 7px;border-radius:12px;background:#edf1ef;color:#3e5650}.pill[data-state="검수 대기"]{background:#fff0da;color:#723a13}.pill[data-state="검수 완료"]{background:#e0f4e7;color:#21543e}.pill[data-state="수정 요청"]{background:#fae5e3;color:#842e2e}.summary{padding:14px;background:#f1f7f3;border-radius:10px;margin:14px 0}.summary p+p{margin-top:5px}button,input,select,a.customer{font:inherit;padding:8px;border:1px solid #b8c9c1;border-radius:8px;background:white;color:inherit}a.customer{text-decoration:none;display:inline-block}button{cursor:pointer}button:disabled{opacity:.55;cursor:default}.role-bar button[aria-pressed=true],.primary{background:#14523f;color:white;border-color:#14523f}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #237857;outline-offset:2px}label{display:grid;gap:4px;font-size:.88rem;color:#3d5650}input,select{width:100%;min-width:0;color:#172f2a}input:disabled,select:disabled{background:#f5f7f6;color:#455b55;opacity:1}.fieldgroup{padding:14px 0;border-bottom:1px solid #e1e8e4}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}.scroll{overflow:auto;margin:8px 0}table{border-collapse:collapse;width:100%;min-width:305px}th,td{padding:5px 3px;text-align:left;border-bottom:1px solid #e4ebe7}th:first-child{white-space:nowrap}table input{min-width:48px;padding:7px 4px}.col{text-align:center}td input{text-align:center}#notice:not(:empty){margin:8px 0;color:#14523f;font-weight:700}#reason:not(:empty),#validation:not(:empty){color:#903926;margin:6px 0}.footer{display:flex;justify-content:space-between;align-items:end;gap:8px;flex-wrap:wrap;margin-top:12px}.reset{font-size:.85rem;margin-top:12px}.review-actions{display:flex;gap:6px;align-items:end;flex-wrap:wrap}[hidden]{display:none!important}
+@media(max-width:760px){main{padding:16px 10px}.layout{grid-template-columns:minmax(0,1fr)}.products{grid-template-columns:repeat(2,minmax(0,1fr))}.product{display:block}.product .pill{display:inline-block;margin-top:4px}.panel{padding:12px}.grid3{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}}
+</style><main><header class="mast"><div><h1>데일리핏 상품 운영</h1><p class="muted">승인값은 같은 브라우저의 고객 화면에 반영됩니다.</p></div><div class="role-bar" role="group" aria-label="작업 역할"><button id="writer">작성자</button><button id="reviewer">검토자</button><button id="cs">CS</button></div></header><div class="layout">
+<aside class="panel" aria-label="상품 선택"><h2>관리 상품</h2><form class="product-search" id="search"><label>상품 번호<input id="num" type="number" value="1005"></label><button id="lookup">조회</button></form><div id="products" class="products"></div></aside>
+<section class="panel" aria-label="상품 작업"><div class="section-head"><h2 id="status"></h2><a class="customer" href="a.html" target="_blank" rel="noopener">고객 화면 열기</a></div><div class="summary"><p id="visibility"></p><p class="muted" id="next"></p></div><p id="notice" role="status"></p><div id="fields"></div></section></div><button id="reset" class="reset">실습 데이터 초기화</button></main><script>
 const catalog=[{"id":"denim","name":"와이드 데님 팬츠","num":1001,"sizes":["S","M","L"],"measure":{"cols":["허리","허벅지","밑위","총장"],"rows":{"S":[72,31,28,100],"M":[76,32.5,29,101],"L":[80,34,30,102]}},"model":{"height":168,"weight":54,"size":"M"}},{"id":"tee","name":"베이직 반팔 티셔츠","num":1002,"sizes":["S","M","L"],"measure":{"cols":["어깨","가슴","총장"],"rows":{"S":[44,50,66],"M":[46,53,68],"L":[48,56,70]}},"model":null},{"id":"shirt","name":"오버핏 린넨 셔츠","num":1003,"sizes":["M","L"],"measure":null,"model":{"height":172,"weight":56,"size":"M"}},{"id":"cardigan","name":"울 블렌드 니트 가디건","num":1004,"sizes":["FREE"],"measure":{"cols":["어깨","가슴","총장"],"rows":{"FREE":[50,58,64]}},"model":{"height":166,"weight":50,"size":"FREE"}},{"id":"skirt","name":"코튼 롱 스커트","num":1005,"sizes":["S","M"],"measure":null,"model":null},{"id":"bag","name":"캔버스 숄더백","num":1006,"sizes":["ONE SIZE"],"measure":null,"model":null}];
 const key='dailyfit:admin:v1';
 const $=id=>document.getElementById(id);
@@ -29,21 +31,44 @@ function error(d){
  return '';
 }
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function getStatus(item, data) {
+ return data.status || (item.measure || item.model ? '검수 완료' : '미입력');
+}
+function selectProduct(item) {
+ product = item;
+ notice = '';
+ if (item) $('num').value = item.num;
+ draw();
+}
 function draw(override){
  Object.keys(labels).forEach(id=>$(id).setAttribute('aria-pressed',id===role)); $('notice').textContent=notice;
- if(!product){$('status').textContent='상품을 찾을 수 없습니다';$('fields').innerHTML='';return}
+ const all=read();
+ $('products').innerHTML=catalog.map(item=>{
+  const status=getStatus(item,all[item.id]||{});
+  return '<button class="product" data-num="'+item.num+'" aria-pressed="'+(item===product)+'"><span><small>'+item.num+'</small>'+item.name+'</span><span class="pill" data-state="'+status+'">'+status+'</span></button>';
+ }).join('');
+ $('products').querySelectorAll('button').forEach(button=>button.onclick=()=>selectProduct(catalog.find(item=>item.num===Number(button.dataset.num))));
+ if(!product){$('status').textContent='상품을 찾을 수 없습니다';$('fields').innerHTML='';$('visibility').textContent='목록에서 상품을 선택해주세요';$('next').textContent='';return}
  const r=record(), d=override||r.draft||r.approved||product;
  const cols=d.measure?.cols||['허리','엉덩이','밑단','총장'];
  const disabled=canWrite()?'':'disabled';
  $('status').textContent=product.num+' · '+product.name+' · '+(r.status||(product.measure||product.model?'검수 완료':'미입력'))+(r.draft&&r.status!=='검수 대기'?' · 임시 저장 중':'');
- const m=d.model||{}, b=d.badge||{};
- $('fields').innerHTML='<p id="reason"></p><div class="scroll"><table><thead><tr><th>사이즈</th>'+cols.map((c,j)=>'<th><input class="col" aria-label="실측 항목 '+(j+1)+'" value="'+esc(c)+'" '+disabled+'></th>').join('')+'</tr></thead><tbody>'+product.sizes.map((size,i)=>'<tr><th>'+size+'</th>'+cols.map((c,j)=>'<td><input inputmode="decimal" id="m'+i+'-'+j+'" aria-label="'+size+' '+esc(c)+'" value="'+esc(d.measure?.rows[size]?.[j])+'" '+disabled+'></td>').join('')+'</tr>').join('')+'</tbody></table></div>'+
- '<button id="add" '+disabled+'>항목 추가</button><button id="remove" '+disabled+'>마지막 항목 삭제</button><br>'+
- '<label>모델 키(cm)<input id="height" type="number" value="'+esc(m.height)+'" '+disabled+'></label><label>모델 몸무게(kg)<input id="weight" type="number" value="'+esc(m.weight)+'" '+disabled+'></label><label>착용 사이즈<input id="wear" value="'+esc(m.size)+'" '+disabled+'></label><br>'+
- '<label>뱃지 문구<select id="badge" '+disabled+'>'+['','롱기장 추가','숏기장 추가'].map(x=>'<option value="'+x+'" '+(x===b.text?'selected':'')+'>'+(x||'없음')+'</option>').join('')+'</select></label><label>노출 시작<input id="start" type="date" value="'+esc(b.start)+'" '+disabled+'></label><label>노출 종료<input id="end" type="date" value="'+esc(b.end)+'" '+disabled+'></label><br>'+
- '<button id="draft" '+disabled+'>임시 저장</button><button id="request" class="primary" '+disabled+'>검수 요청</button><p id="validation" role="status"></p><label>반려 사유<input id="rejectReason" '+(role==='reviewer'&&r.status==='검수 대기'?'':'disabled')+'></label><button id="approve">승인</button><button id="reject">반려</button><button id="reset">데이터 초기화</button>';
+ const m=d.model||{}, b=d.badge||{}, status=getStatus(product,r);
+ const live=r.approved||product;
+ $('visibility').textContent='고객 화면 · '+(live.measure?'실측표 노출 대상':live.model?'모델 정보만 노출 대상':'사이즈 안내 미노출');
+ $('next').textContent=role==='cs'?'현재 상태를 조회할 수 있어요.':status==='검수 대기'
+   ? (role==='reviewer'?'입력값을 확인한 뒤 승인하거나, 사유를 적어 반려하세요.':'검토자 승인을 기다리고 있어요.')
+   : canWrite()?'실측값을 확인한 뒤 검수를 요청하세요.':role==='reviewer'?'검수 요청이 들어오면 승인할 수 있어요.':'담당 상품을 선택하면 수정할 수 있어요.';
+ $('fields').innerHTML='<p id="reason"></p><div class="fieldgroup"><h3>사이즈 실측</h3><p class="muted">cm 단위로 각 사이즈의 값을 입력하세요.</p><div class="scroll"><table><thead><tr><th>사이즈</th>'+cols.map((c,j)=>'<th><input class="col" aria-label="실측 항목 '+(j+1)+'" value="'+esc(c)+'" '+disabled+'></th>').join('')+'</tr></thead><tbody>'+product.sizes.map((size,i)=>'<tr><th>'+size+'</th>'+cols.map((c,j)=>'<td><input inputmode="decimal" id="m'+i+'-'+j+'" aria-label="'+size+' '+esc(c)+'" value="'+esc(d.measure?.rows[size]?.[j])+'" '+disabled+'></td>').join('')+'</tr>').join('')+'</tbody></table></div>'+
+ '<button id="add" '+disabled+'>항목 추가</button><button id="remove" '+disabled+'>마지막 항목 삭제</button></div>'+
+ '<div class="fieldgroup"><h3>모델 착용 정보</h3><div class="grid3"><label>모델 키(cm)<input id="height" type="number" value="'+esc(m.height)+'" '+disabled+'></label><label>모델 몸무게(kg)<input id="weight" type="number" value="'+esc(m.weight)+'" '+disabled+'></label><label>착용 사이즈<select id="wear" '+disabled+'>'+['',...product.sizes].map(size=>'<option value="'+size+'" '+(size===m.size?'selected':'')+'>'+(size||'선택')+'</option>').join('')+'</select></label></div></div>'+
+ '<div class="fieldgroup"><h3>기간제 뱃지</h3><div class="grid3"><label>뱃지 문구<select id="badge" '+disabled+'>'+['','롱기장 추가','숏기장 추가'].map(x=>'<option value="'+x+'" '+(x===b.text?'selected':'')+'>'+(x||'없음')+'</option>').join('')+'</select></label><label>노출 시작<input id="start" type="date" value="'+esc(b.start)+'" '+disabled+'></label><label>노출 종료<input id="end" type="date" value="'+esc(b.end)+'" '+disabled+'></label></div></div>'+
+ '<p id="validation" role="status"></p><div class="footer"><div id="writeActions"><button id="draft" '+disabled+'>임시 저장</button><button id="request" class="primary" '+disabled+'>검수 요청</button></div><div id="reviewActions" class="review-actions"><label>반려 사유<input id="rejectReason" '+(role==='reviewer'&&r.status==='검수 대기'?'':'disabled')+'></label><button id="approve">승인</button><button id="reject">반려</button></div></div>';
  $('reason').textContent=r.reason?'반려 사유 · '+r.reason:'';
  const review=role==='reviewer'&&r.status==='검수 대기';
+ $('writeActions').hidden=role!=='writer';
+ $('reviewActions').hidden=role!=='reviewer';
+ $('approve').className='primary';
  $('approve').disabled=!review; $('reject').disabled=true; $('rejectReason').oninput=()=>{$('reject').disabled=!review||!get('rejectReason')};
  const validate=()=>{const msg=canWrite()?error(values()):'';$('validation').textContent=msg;$('request').disabled=!canWrite()||!!msg};
  $('fields').oninput=validate;validate();
@@ -53,10 +78,11 @@ function draw(override){
  $('request').onclick=()=>{const d=values();if(canWrite()&&!error(d)){save({...r,draft:d,status:'검수 대기',reason:''});notice='검수를 요청했습니다';draw()}};
  $('approve').onclick=()=>{if(review&&!error(r.draft)){save({approved:r.draft,status:'검수 완료'});notice='승인했습니다. 고객 화면에 반영됩니다';draw()}};
  $('reject').onclick=()=>{if(review&&get('rejectReason')){save({...r,status:'수정 요청',reason:get('rejectReason')});notice='수정을 요청했습니다';draw()}};
- $('reset').onclick=()=>{if(confirm('이 브라우저의 운영 실습 데이터를 초기화할까요?')){localStorage.removeItem(key);notice='초기화했습니다';draw()}};
+
 }
 Object.keys(labels).forEach(id=>$(id).onclick=()=>{role=id;notice='';draw()});
-$('lookup').onclick=()=>{product=catalog.find(p=>p.num===Number($('num').value));notice=product?.id==='bag'&&role==='writer'?'담당 상품만 수정할 수 있습니다':'';draw()};
+$('search').onsubmit=event=>{event.preventDefault();selectProduct(catalog.find(item=>item.num===Number($('num').value)))};
+$('reset').onclick=()=>{if(confirm('이 브라우저의 운영 실습 데이터를 초기화할까요?')){localStorage.removeItem(key);notice='초기화했습니다';draw()}};
 window.addEventListener('storage',e=>{if(e.key===key||e.key===null)draw()});
 draw();
 </script></html>
