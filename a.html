@@ -226,9 +226,14 @@ const state = {
 // ===================================================
 const won = (n) => n.toLocaleString("ko-KR") + "원";
 const salePrice = (p) => Math.round(p.price * (100 - p.discount) / 100 / 100) * 100;
+const approvalDemo = new URLSearchParams(location.search).get("approved-demo") === "1005";
+const skirtDemo = {
+  measure: {cols: ["허리", "엉덩이", "밑단", "총장"], rows: {S: [68, 94, 112, 79], M: [72, 98, 116, 80]}},
+  model: {height: 168, weight: 54, size: "S"}
+};
 function findProduct(id) {
   const product = PRODUCTS.find(p => p.id === id);
-  const approved = loadLocal("dailyfit:admin:v1", {})[id]?.approved;
+  const approved = approvalDemo && id === "skirt" ? skirtDemo : loadLocal("dailyfit:admin:v1", {})[id]?.approved;
   return approved ? {...product, ...approved} : product;
 }
 const escapeMeasureLabel = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -321,6 +326,7 @@ function DetailPage() {
   return `${topBar(true)}
     <div class="hero">${productImage(p, 220)}<span class="counter">1/5</span></div>
     <div class="info">
+      ${approvalDemo && p.id === "skirt" ? '<p>검수 완료 예시 · 1005번 승인값</p>' : ""}
       <p class="brand">${p.brand} ›</p>
       <p class="name">${p.name}${sizeBadge(p)}</p>
       ${p.discount ? `<p class="origin">${won(p.price)}</p>` : ""}
@@ -449,7 +455,13 @@ function render() {
   }, null, 2);
   app.appendChild(log);
 }
+if (approvalDemo) {
+  state.page = "detail";
+  state.productId = "skirt";
+  state.sheetOpen = true;
+}
 render();
+if (approvalDemo) document.querySelector(".sheet .fit-guide").open = true;
 </script>
 </body>
 </html>
